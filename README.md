@@ -2,7 +2,7 @@
 
 An interactive 3D model of the Solar System built with **Three.js** and **Vite**. You can orbit the camera around the Sun and all eight planets, click any body for facts, or **board a rocket** and fly between worlds. The rocket mode includes autopilot, parking orbits and a planet-discovery checklist.
 
-All textures (planets, Sun, rings, stars) are **generated procedurally at start-up**, so the project has no image assets and runs offline.
+All Solar System textures (planets, Sun, rings, stars) are **generated procedurally at start-up**, so the project has no external image assets.
 
 ## Live demo
 
@@ -26,7 +26,7 @@ npm run preview    # serves the production build locally
 
 ## Deployment
 
-GitHub Actions builds the Vite app and deploys the `dist/` output to GitHub Pages whenever changes are pushed to `main`. To enable it in the repository, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**. The production build uses the repository subpath; local development and preview continue to use the root path.
+GitHub Actions builds the Vite app and deploys the `dist/` output to GitHub Pages whenever changes are pushed to `main`. The repository's Pages source is configured to **GitHub Actions**. For a fresh repository, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source. The production build uses the repository subpath; local development and preview continue to use the root path.
 
 ## Features
 
@@ -35,10 +35,11 @@ GitHub Actions builds the Vite app and deploys the `dist/` output to GitHub Page
 | **Sun** | Animated surface texture, two-layer additive glow/corona, a single `PointLight` lighting the system |
 | **Planets** | All eight planets with procedural textures (craters, Earth continents + clouds, gas-giant bands, Jupiter's Great Red Spot, Neptune's dark spot), axial tilt, spin and revolution, plus Earth's Moon |
 | **Rings** | Saturn (with Cassini division) and faint Uranus rings using `RingGeometry` with radial UV remapping |
+| **Small bodies** | Procedural asteroid belt, Halley's Comet, and planetary atmospheres |
 | **Orbits** | One shared unit-circle geometry, scaled per planet; the selected planet's orbit is highlighted |
 | **Explore mode** | OrbitControls rotate, zoom and pan, with smooth fly-to transitions that then follow the moving planet |
-| **Rocket mode** | Flyable rocket with chase camera, boost, brake, banking, exhaust particles, speed-based FOV, collisions, autopilot (avoids the Sun), parking orbits, destination indicator, discovery progress saved in `localStorage` |
-| **UI** | Title, planet menu, info panel, speed slider, Pause/Resume, Reset View, label and orbit toggles, instructions panel, HUD, toasts, loading screen |
+| **Rocket mode** | Flyable rocket with cockpit and chase cameras, boost, brake, banking, exhaust particles, speed-based FOV, collisions, autopilot (avoids the Sun), parking orbits, destination indicator, discovery progress saved in `localStorage` |
+| **UI and sound** | Planet menu, info panel, time controls, labels/orbits/asteroid toggles, flight HUD, touch controls, help, toasts, loading screen, and optional synthesized soundscape |
 | **Responsive** | Desktop, tablet and phone layouts, with an on-screen touch pad for flying on touch devices |
 
 ## Controls
@@ -51,7 +52,7 @@ GitHub Actions builds the Vite app and deploys the `dist/` output to GitHub Page
 | Right-drag | Pan |
 | Scroll | Zoom |
 | Click planet / label / menu item | Show info and focus camera |
-| `0`–`8` | Jump to Sun / planets |
+| `0`–`9` | Jump to Sun / planets and small bodies |
 | `R` | Board the rocket |
 | `P` | Pause / resume |
 | `H` | Toggle help |
@@ -68,6 +69,7 @@ GitHub Actions builds the Vite app and deploys the `dist/` output to GitHub Page
 | `L` | Enter / leave orbit around the nearby planet |
 | `T` | Autopilot to the selected planet (or use **🚀 Fly here** in the info panel) |
 | `C` / Scroll | Chase-camera distance |
+| `V` | Toggle cockpit / chase camera |
 | `Esc` | Back to explore mode |
 
 **Deep links:** `?select=saturn`, `?mode=rocket`, `?fly=jupiter`
@@ -78,7 +80,10 @@ GitHub Actions builds the Vite app and deploys the `dist/` output to GitHub Page
 3D-Solar-System/
 ├── index.html                  # Markup for all UI panels
 ├── package.json
-├── vite.config.js              # Dev server + Three.js split into its own chunk
+├── vite.config.js              # Vite config and GitHub Pages base path
+├── .github/
+│   └── workflows/
+│       └── deploy.yml          # Build and deploy to GitHub Pages
 └── src/
     ├── main.js                 # SolarSystemApp: bootstrap, main loop, selection, modes, disposal
     ├── config.js               # Scene-wide constants (scale, camera, boundary)
@@ -86,17 +91,22 @@ GitHub Actions builds the Vite app and deploys the `dist/` output to GitHub Page
     ├── data/
     │   └── planets.js          # Planet sizes, orbits, tilt, texture recipes and facts
     ├── core/
+    │   ├── AudioEngine.js      # Synthesized soundscape
     │   ├── renderer.js         # WebGLRenderer, CSS2DRenderer (labels), PerspectiveCamera
     │   ├── CameraRig.js        # OrbitControls, fly-to transitions, follow, rocket chase cam
     │   └── Input.js            # Keyboard state, touch-pad virtual keys, one-shot actions
     ├── world/
+    │   ├── AsteroidBelt.js     # Procedural asteroid field
+    │   ├── Atmosphere.js       # Planetary atmosphere effects
+    │   ├── Comet.js            # Halley's Comet and tail
     │   ├── noise.js            # Seeded 3D value noise + fBm
     │   ├── textures.js         # Procedural planet/Sun/ring/glow/star textures
     │   ├── bodyFactory.js      # Shared sphere/orbit geometry, labels, click pickers
     │   ├── Sun.js              # Sun mesh, glow sprites, point light
     │   ├── Planet.js           # Planet class: orbit, tilt, spin, rings, moon
     │   ├── Starfield.js        # Two-layer point starfield with a Milky Way band
-    │   └── Rocket.js           # Rocket model, flame, beacon, pooled exhaust particles
+    │   ├── Rocket.js           # Rocket model, flame, beacon, pooled exhaust particles
+    │   └── TrajectoryLine.js   # Flight trajectory visualization
     ├── rocket/
     │   └── RocketController.js # Flight model: manual / autopilot / orbit, collisions, discovery
     ├── ui/
